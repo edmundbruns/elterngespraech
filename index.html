@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elterngespräch-Trainer</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #5d6b85;
+      --line: #dce3ef;
+      --primary: #2f67ff;
+      --primary-soft: #eaf0ff;
+      --good: #15803d;
+      --good-bg: #e9f8ee;
+      --mid: #b45309;
+      --mid-bg: #fff3df;
+      --bad: #b91c1c;
+      --bad-bg: #feecec;
+      --shadow: 0 18px 50px rgba(23, 32, 51, 0.10);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(47,103,255,.16), transparent 36rem),
+        radial-gradient(circle at bottom right, rgba(21,128,61,.12), transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      width: min(980px, 100%);
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 10px 0 18px;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: var(--primary);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      box-shadow: 0 10px 22px rgba(47,103,255,.25);
+      flex: 0 0 auto;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.15rem, 3.5vw, 1.75rem);
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 9px 12px;
+      background: rgba(255,255,255,.7);
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+      font-size: .9rem;
+    }
+
+    .card {
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(220,227,239,.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      padding: clamp(18px, 5vw, 36px);
+    }
+
+    .screen.active { display: block; }
+
+    .hero {
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: clamp(2rem, 8vw, 4rem);
+      line-height: .98;
+      letter-spacing: -.05em;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 3.7vw, 1.2rem);
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 74ch;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .level-card {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: white;
+      padding: 18px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform .15s ease, border .15s ease, box-shadow .15s ease;
+      min-height: 142px;
+    }
+
+    .level-card:hover,
+    .level-card:focus {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 12px 32px rgba(47,103,255,.13);
+      outline: none;
+    }
+
+    .level-card .tag {
+      display: inline-block;
+      color: var(--primary);
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .level-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+
+    .level-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: .95rem;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-weight: 850;
+      cursor: pointer;
+      background: var(--primary);
+      color: white;
+      min-height: 48px;
+      transition: transform .12s ease, filter .12s ease;
+    }
+
+    .btn:hover { filter: brightness(.96); transform: translateY(-1px); }
+    .btn.secondary { background: #eef2f8; color: var(--text); }
+    .btn.ghost { background: transparent; color: var(--primary); border: 1px solid var(--line); }
+
+    .progress-wrap {
+      margin: 14px 0 26px;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-weight: 750;
+      margin-bottom: 8px;
+      font-size: .92rem;
+    }
+
+    .bar {
+      height: 12px;
+      border-radius: 999px;
+      background: #e8edf6;
+      overflow: hidden;
+    }
+
+    .bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #17a36b);
+      border-radius: inherit;
+      transition: width .25s ease;
+    }
+
+    .category {
+      color: var(--primary);
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      font-weight: 950;
+      margin: 0 0 8px;
+    }
+
+    .case-title {
+      margin: 0 0 12px;
+      font-size: clamp(1.7rem, 7vw, 3rem);
+      letter-spacing: -.035em;
+      line-height: 1.04;
+    }
+
+    .why {
+      color: var(--muted);
+      line-height: 1.55;
+      margin: 0 0 22px;
+    }
+
+    .quote {
+      background: #eef3ff;
+      border-left: 5px solid var(--primary);
+      border-radius: 20px;
+      padding: clamp(18px, 5vw, 28px);
+      font-size: clamp(1.35rem, 6vw, 2.1rem);
+      font-weight: 900;
+      line-height: 1.22;
+      margin: 16px 0 24px;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option {
+      border: 2px solid var(--line);
+      background: white;
+      color: var(--text);
+      border-radius: 18px;
+      padding: 17px 18px;
+      text-align: left;
+      cursor: pointer;
+      font-weight: 800;
+      line-height: 1.35;
+      transition: border .12s ease, transform .12s ease, background .12s ease;
+      width: 100%;
+    }
+
+    .option:hover,
+    .option:focus {
+      border-color: var(--primary);
+      background: #fbfcff;
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+
+    .option {
+      min-height: 86px;
+      display: flex;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .option {
+        min-height: 104px;
+      }
+    }
+
+    .option[disabled] {
+      cursor: default;
+      transform: none;
+      opacity: 1;
+    }
+
+    .option.chosen.good { background: var(--good-bg); border-color: var(--good); }
+    .option.chosen.mid { background: var(--mid-bg); border-color: var(--mid); }
+    .option.chosen.bad { background: var(--bad-bg); border-color: var(--bad); }
+
+    .feedback {
+      display: none;
+      margin-top: 20px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      padding: 18px;
+      background: white;
+    }
+
+    .feedback.show { display: block; }
+
+    .feedback.good { border-color: rgba(21,128,61,.38); background: var(--good-bg); }
+    .feedback.mid { border-color: rgba(180,83,9,.38); background: var(--mid-bg); }
+    .feedback.bad { border-color: rgba(185,28,28,.35); background: var(--bad-bg); }
+
+    .feedback h3 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+    }
+
+    .feedback p {
+      margin: 8px 0;
+      line-height: 1.55;
+    }
+
+    .formula {
+      background: rgba(255,255,255,.65);
+      border: 1px solid rgba(220,227,239,.8);
+      border-radius: 16px;
+      padding: 13px;
+      margin-top: 12px;
+    }
+
+    .formula strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .result-box {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .result-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .score-big {
+      font-size: clamp(3rem, 16vw, 6rem);
+      letter-spacing: -.07em;
+      line-height: .9;
+      font-weight: 950;
+      margin: 12px 0;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: .93rem;
+      line-height: 1.5;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: .86rem;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 720px) {
+      .app { padding: 12px; }
+      .topbar { align-items: flex-start; }
+      .pill { display: none; }
+      .grid { grid-template-columns: 1fr; }
+      .button-row { flex-direction: column; }
+      .btn { width: 100%; }
+      .screen { padding: 18px; }
+      .quote { border-radius: 18px; }
+    }
+  
+    /* Mobile-UX-Optimierung */
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 10px 0;
+      backdrop-filter: blur(14px);
+      background: rgba(246, 248, 252, 0.82);
+    }
+
+    .option {
+      min-height: 96px;
+      font-size: 1.02rem;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .btn {
+      min-height: 56px;
+      font-size: 1.02rem;
+      touch-action: manipulation;
+    }
+
+    .options {
+      gap: 16px;
+    }
+
+    .feedback {
+      scroll-margin-top: 92px;
+    }
+
+    .level-card {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        background:
+          radial-gradient(circle at top left, rgba(47,103,255,.13), transparent 24rem),
+          var(--bg);
+      }
+
+      .app {
+        padding: 10px;
+      }
+
+      .topbar {
+        margin: 0 0 10px;
+      }
+
+      .brand {
+        gap: 10px;
+      }
+
+      .logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+      }
+
+      .brand h1 {
+        font-size: 1.08rem;
+      }
+
+      .brand p {
+        display: none;
+      }
+
+      .card {
+        border-radius: 20px;
+      }
+
+      .screen {
+        padding: 16px;
+      }
+
+      .hero h2,
+      .case-title {
+        letter-spacing: -.035em;
+      }
+
+      .lead,
+      .why {
+        font-size: 1rem;
+        line-height: 1.55;
+      }
+
+      .quote {
+        font-size: clamp(1.35rem, 7vw, 1.9rem);
+        padding: 18px;
+        margin: 14px 0 18px;
+      }
+
+      .option {
+        min-height: 112px;
+        padding: 18px;
+        border-radius: 18px;
+        font-size: 1.03rem;
+        line-height: 1.38;
+      }
+
+      .options {
+        gap: 14px;
+      }
+
+      .feedback {
+        padding: 18px;
+        border-radius: 20px;
+      }
+
+      .feedback h3 {
+        font-size: 1.15rem;
+      }
+
+      .formula {
+        padding: 14px;
+      }
+
+      .meta {
+        font-size: .86rem;
+      }
+
+      .progress-wrap {
+        margin-bottom: 20px;
+      }
+
+      .button-row {
+        gap: 10px;
+      }
+
+      .btn {
+        min-height: 58px;
+        border-radius: 16px;
+      }
+
+      .level-card {
+        min-height: auto;
+        padding: 17px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .screen {
+        padding: 14px;
+      }
+
+      .option {
+        min-height: 120px;
+        font-size: .98rem;
+      }
+
+      .quote {
+        font-size: 1.28rem;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">EG</div>
+        <div>
+          <h1>Elterngespräch-Trainer</h1>
+          <p>Professionell reagieren in herausfordernden Gesprächen</p>
+        </div>
+      </div>
+      <div class="pill" id="scorePill">0 Punkte</div>
+    </header>
+
+    <section class="card">
+      <div id="startScreen" class="screen active">
+        <div class="hero">
+          <p class="category">Für pädagogische Fachkräfte</p>
+          <h2>Professionelles Handeln in Elterngesprächen trainieren</h2>
+          <p class="lead">
+            Trainieren Sie den professionellen Umgang mit herausfordernden Elternäußerungen.<br>
+            Wählen Sie in jeder Situation die aus Ihrer Sicht fachlich angemessenste Reaktion.<br>
+            Sie erhalten unmittelbar eine differenzierte Rückmeldung zu Ihrer Entscheidung.
+          </p>
+          <div class="button-row">
+            <button class="btn" id="startAllBtn">Gesamtes Training starten</button>
+            <button class="btn secondary" id="chooseLevelBtn">Level auswählen</button>
+          </div>
+          <p class="footer-note">
+            Die Seite speichert keine personenbezogenen Daten. Sie ist für Smartphone, Tablet und Desktop optimiert.
+          </p>
+        </div>
+      </div>
+
+      <div id="levelScreen" class="screen">
+        <p class="category">Levelauswahl</p>
+        <h2 class="case-title">Wähle ein Trainingsfeld</h2>
+        <p class="why">Jedes Level enthält mehrere Fälle. Die Reihenfolge der Antworten wird bei jedem Fall zufällig gemischt.</p>
+        <div class="grid" id="levelGrid"></div>
+        <div class="button-row">
+          <button class="btn secondary" id="backStartBtn">Zurück</button>
+        </div>
+      </div>
+
+      <div id="gameScreen" class="screen">
+        <div class="progress-wrap">
+          <div class="meta">
+            <span id="progressLabel">Fall 1 von 1</span>
+            <span id="levelLabel">Level</span>
+          </div>
+          <div class="bar"><span id="progressBar"></span></div>
+        </div>
+
+        <p class="category" id="categoryLabel">Kategorie</p>
+        <h2 class="case-title" id="caseTitle">Fall</h2>
+        <p class="why" id="whyText">Warum herausfordernd?</p>
+        <div class="quote" id="parentQuote">„Elternsatz“</div>
+
+        <div class="options" id="options"></div>
+
+        <div class="feedback" id="feedbackBox" aria-live="polite">
+          <h3 id="feedbackTitle">Feedback</h3>
+          <p id="feedbackText"></p>
+          <div class="formula">
+            <strong>Professioneller Fokus</strong>
+            <span id="focusText"></span>
+          </div>
+          <div class="formula">
+            <strong>Mögliche Formulierung</strong>
+            <span id="proText"></span>
+          </div>
+          <p class="small">Du kannst auch die anderen Antworten anklicken, um deren Feedback zu vergleichen. Gewertet wird nur deine erste Wahl.</p>
+          <div class="button-row">
+            <button class="btn" id="nextBtn">Weiter zum nächsten Fall</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resultScreen" class="screen">
+        <p class="category">Auswertung</p>
+        <h2 class="case-title">Training abgeschlossen</h2>
+        <div class="score-big" id="finalScore">0%</div>
+        <div class="result-box">
+          <div class="result-card">
+            <h3 id="resultHeadline">Ergebnis</h3>
+            <p id="resultText" class="small"></p>
+          </div>
+          <div class="result-card">
+            <h3>Dein Lernfokus</h3>
+            <p id="patternText" class="small"></p>
+          </div>
+        </div>
+        <div class="button-row">
+          <button class="btn" id="restartBtn">Neu starten</button>
+          <button class="btn secondary" id="levelsAgainBtn">Level auswählen</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const levels = [
+      {
+        id: "schuld",
+        title: "Schuldzuweisung",
+        tag: "Angriff",
+        why: "Eltern verteidigen ihr Kind. Das Gespräch kann schnell in Schuldfragen kippen.",
+        cases: [
+          ["Bei Ihnen ist mein Kind ganz anders als zu Hause.", "Beobachtung klären, ohne die Wahrnehmung der Eltern abzuwerten."],
+          ["Das liegt nur an Ihrem Unterricht.", "Nicht verteidigen, sondern Ursachen gemeinsam prüfen."],
+          ["Wenn mein Kind stört, dann weil Sie es nicht im Griff haben.", "Angriff begrenzen und zum konkreten Verhalten zurückführen."],
+          ["Sie haben mein Kind auf dem Kieker.", "Unterstellung ernst nehmen, aber Belege und Beispiele erfragen."],
+          ["Seit es bei Ihnen ist, geht alles bergab.", "Vom pauschalen Vorwurf zur Entwicklung des Kindes kommen."],
+          ["Die Schule macht mein Kind kaputt.", "Starke Aussage entschleunigen und Belastung konkretisieren."],
+          ["Sie kümmern sich nicht richtig.", "Kritik anhören, Rahmen klären, nächste Schritte vereinbaren."],
+          ["Mein Kind würde nie lügen.", "Nicht gegen das Kind argumentieren, sondern verschiedene Perspektiven nebeneinanderlegen."]
+        ]
+      },
+      {
+        id: "abwehr",
+        title: "Abwehr & Bagatellisierung",
+        tag: "Bagatellisierung",
+        why: "Ohne gemeinsame Problemwahrnehmung gibt es kaum gemeinsame Lösung.",
+        cases: [
+          ["Das ist doch normales Jungenverhalten.", "Normvorstellungen würdigen, aber Grenzen benennen."],
+          ["Die anderen haben angefangen.", "Nicht in Schuldketten einsteigen, sondern Verantwortungsanteile klären."],
+          ["Er wehrt sich doch nur.", "Schutzbedürfnis anerkennen, Verhalten trotzdem einordnen."],
+          ["Zu Hause macht sie sowas nie.", "Unterschiedliche Kontexte ernst nehmen und Beobachtungen austauschen."],
+          ["Das wird völlig übertrieben.", "Verharmlosung nicht bekämpfen, sondern konkrete Situationen benennen."],
+          ["So schlimm kann es nicht gewesen sein.", "Vom Streit über Bewertung zu überprüfbaren Fakten wechseln."],
+          ["Kinder streiten eben.", "Konflikt als normal anerkennen, aber wiederholte Muster bearbeiten."],
+          ["Sie müssen das nicht so dramatisieren.", "Ruhig bleiben und die pädagogische Relevanz begründen."]
+        ]
+      },
+      {
+        id: "fachlichkeit",
+        title: "Fachlichkeit infrage gestellt",
+        tag: "Rolle",
+        why: "Das trifft die professionelle Rolle direkt und lädt zur Rechtfertigung ein.",
+        cases: [
+          ["Haben Sie überhaupt Pädagogik studiert?", "Persönlichen Angriff nicht zurückgeben, sondern Gesprächsrahmen sichern."],
+          ["Sie sind überfordert.", "Kritik nicht abwehren, sondern konkretisieren lassen."],
+          ["Andere Lehrkräfte bekommen das doch auch hin.", "Vergleich nicht kommentieren, sondern auf den konkreten Fall fokussieren."],
+          ["Ich kenne mich mit Kindern besser aus als Sie.", "Elternkompetenz würdigen und professionelle Beobachtung ergänzen."],
+          ["Ihre Methode ist falsch.", "Methodendebatte strukturieren und Wirkung am Kind prüfen."],
+          ["Sie mögen mein Kind einfach nicht.", "Beziehungsvorwurf ernst nehmen und konkrete Beobachtungen anbieten."],
+          ["Sie sind nicht neutral.", "Transparenz schaffen, ohne sich in Rechtfertigung zu verlieren."],
+          ["Sie sollten mal eine Fortbildung besuchen.", "Abwertung begrenzen und zur Sache zurückführen."]
+        ]
+      },
+      {
+        id: "bewertung",
+        title: "Noten & Bewertung",
+        tag: "Leistung",
+        why: "Bewertung ist ein Macht- und Gerechtigkeitsthema.",
+        cases: [
+          ["Diese Note akzeptiere ich nicht.", "Klarheit über Kriterien herstellen, ohne in Machtkampf zu gehen."],
+          ["Mein Kind hat viel mehr gelernt.", "Anstrengung würdigen, Leistungskriterien erklären."],
+          ["Die Arbeit war unfair.", "Fairnessvorwurf prüfen und Bewertungsgrundlagen transparent machen."],
+          ["Sie bewerten zu streng.", "Vergleichbarkeit und Kriterien erläutern."],
+          ["Bei der Parallelklasse wäre das eine Zwei gewesen.", "Nicht über Kolleginnen sprechen, sondern eigene Bewertung erklären."],
+          ["Ein Bekannter von uns ist Lehrer, der sagt, das wäre eine Eins.", "Drittautorität anerkennen, aber auf schulische Kriterien zurückführen."],
+          ["Sie müssen die Note ändern.", "Grenzen klären und mögliche Prüfwege benennen."],
+          ["Diese Note gefährdet die Zukunft meines Kindes.", "Sorge ernst nehmen und nächste Lernschritte fokussieren."]
+        ]
+      },
+      {
+        id: "erwartung",
+        title: "Unrealistische Erwartungen",
+        tag: "Erwartung",
+        why: "Erwartungen können pädagogisch, zeitlich oder rechtlich nicht erfüllbar sein.",
+        cases: [
+          ["Sie müssen dafür sorgen, dass mein Kind jeden Tag Hausaufgaben macht.", "Verantwortung teilen und machbare Unterstützung klären."],
+          ["Dann geben Sie ihm eben extra Nachhilfe.", "Schule kann fördern, aber nicht automatisch individuelle Nachhilfe ersetzen."],
+          ["Sie müssen mein Kind stärker motivieren.", "Motivation als gemeinsame Aufgabe strukturieren."],
+          ["Sie müssen verhindern, dass es mit diesen Kindern Kontakt hat.", "Schutz und soziale Entwicklung abwägen."],
+          ["Sie müssen mein Kind individuell so fördern, dass es aufs Gymnasium kommt.", "Förderung realistisch und kriterienbezogen besprechen."],
+          ["Dann setzen Sie sich bitte täglich mit ihm hin.", "Rollen und Zeitressourcen klar trennen."],
+          ["Ich erwarte, dass Sie mich nach jeder Auffälligkeit sofort anrufen.", "Kommunikationswege verbindlich, aber realistisch vereinbaren."],
+          ["Die Schule muss das lösen, dafür sind Sie da.", "Gemeinsame Verantwortung statt vollständiger Delegation herstellen."]
+        ]
+      },
+      {
+        id: "drohung",
+        title: "Drohung & Eskalation",
+        tag: "Druck",
+        why: "Das Gespräch verschiebt sich vom Kind auf Macht, Druck und Absicherung.",
+        cases: [
+          ["Dann gehe ich zur Schulleitung.", "Drohung nicht bekämpfen, aber Gespräch arbeitsfähig halten."],
+          ["Dann schalte ich die Schulaufsicht ein.", "Recht auf Beschwerde anerkennen und Sachklärung anbieten."],
+          ["Mein Anwalt meldet sich.", "Sachlich bleiben, Zuständigkeiten klären."],
+          ["Ich mache das öffentlich.", "Nicht einschüchtern lassen, Vertraulichkeit und Verfahren benennen."],
+          ["Ich kenne Ihre Vorgesetzten.", "Nicht auf Machtspiele eingehen."],
+          ["Das hat Konsequenzen für Sie.", "Grenzen setzen und Gesprächsrahmen sichern."],
+          ["Ich werde dafür sorgen, dass Sie Ärger bekommen.", "Eskalation stoppen, ohne Gegengewalt."],
+          ["Das lasse ich mir nicht gefallen.", "Ärger aufnehmen und zurück zur Klärung führen."]
+        ]
+      },
+      {
+        id: "emotion",
+        title: "Emotionale Überflutung",
+        tag: "Emotion",
+        why: "Bei starken Emotionen hat Beruhigung Vorrang vor Argumenten.",
+        cases: [
+          ["Ich kann nicht mehr.", "Entlastung, Sicherheit und nächste kleine Schritte herstellen."],
+          ["Sie verstehen gar nicht, was bei uns los ist.", "Nicht erklären, sondern Raum geben und sortieren."],
+          ["Ich habe solche Angst um mein Kind.", "Sorge ernst nehmen und handlungsfähig machen."],
+          ["Ich bin so wütend.", "Emotion benennen und Gesprächsrahmen halten."],
+          ["Sie machen uns das Leben schwer.", "Vorwurf in Belastung übersetzen."],
+          ["Ich fühle mich von der Schule allein gelassen.", "Beziehungsebene aufnehmen und Unterstützungswege klären."],
+          ["Niemand hilft uns.", "Isolation aufnehmen, konkrete Hilfeoptionen sortieren."],
+          ["Das ist alles zu viel.", "Tempo reduzieren und priorisieren."]
+        ]
+      },
+      {
+        id: "privatheit",
+        title: "Privatheit & familiäre Konflikte",
+        tag: "Rollen",
+        why: "Es können Loyalitäts-, Schweige- und Rollenkonflikte entstehen.",
+        cases: [
+          ["Mein Ex-Mann ist schuld.", "Nicht Partei werden, kindbezogen bleiben."],
+          ["Zu Hause eskaliert es ständig.", "Belastung ernst nehmen und Hilfebedarf klären."],
+          ["Sie müssen meinem Partner mal sagen, was er falsch macht.", "Nicht Schiedsrichter werden, geeigneten Rahmen anbieten."],
+          ["Ich erzähle Ihnen jetzt mal, was bei uns wirklich los ist.", "Zuhören, aber Grenzen und Auftrag im Blick behalten."],
+          ["Das Kind leidet wegen der Trennung.", "Kindeswohl und Unterstützung fokussieren."],
+          ["Ich will nicht, dass der Vater davon erfährt.", "Vertraulichkeit und Sorgeberechtigung sauber klären."],
+          ["Meine Frau sabotiert alles.", "Nicht in Paarkonflikt einsteigen."],
+          ["Sagen Sie bitte vor meinem Kind, dass ich recht habe.", "Kind nicht instrumentalisieren."]
+        ]
+      },
+      {
+        id: "delegation",
+        title: "Delegation von Erziehung",
+        tag: "Verantwortung",
+        why: "Schule kann Eltern nicht ersetzen, braucht sie aber als Partner.",
+        cases: [
+          ["Dafür ist die Schule zuständig.", "Zuständigkeiten klären und Zusammenarbeit herstellen."],
+          ["Ich kann ihn zu Hause nicht kontrollieren.", "Überforderung aufnehmen und Unterstützung anbahnen."],
+          ["Dann müssen Sie strenger sein.", "Strenge nicht versprechen, pädagogische Linie erklären."],
+          ["Sie müssen ihr Respekt beibringen.", "Respekt als gemeinsame Aufgabe benennen."],
+          ["Ich habe keinen Einfluss mehr.", "Handlungsfähigkeit stärken statt Schuld zuschieben."],
+          ["Machen Sie ihm klar, dass er lernen muss.", "Motivation gemeinsam angehen."],
+          ["Sie müssen ihn bestrafen.", "Nicht Strafauftrag übernehmen, Konsequenzen pädagogisch erklären."],
+          ["Ich habe alles versucht, jetzt sind Sie dran.", "Entlastung anerkennen, aber Verantwortung gemeinsam halten."]
+        ]
+      },
+      {
+        id: "indiskretion",
+        title: "Indiskretion & Spaltung",
+        tag: "Kollegium",
+        why: "Die Lehrkraft soll offen zuhören und zugleich kollegial loyal bleiben.",
+        cases: [
+          ["Sagen Sie ehrlich: Finden Sie den Mathelehrer auch unfähig?", "Nicht über Kolleginnen urteilen, Anliegen klären."],
+          ["Andere Eltern sagen das auch.", "Gerüchte nicht verstärken, konkrete eigene Beobachtung erfragen."],
+          ["Die Kollegin ist doch bekannt dafür.", "Abwertung nicht übernehmen."],
+          ["Sie können mir ruhig sagen, was Sie von ihr halten.", "Grenze bei Kollegiumsfragen ziehen."],
+          ["Mein Kind sagt, alle hassen diesen Lehrer.", "Pauschalisierung prüfen und Einzelfall betrachten."],
+          ["Die Schulleitung weiß bestimmt gar nicht, was da läuft.", "Beschwerdewege sachlich benennen."],
+          ["Sie sind doch vernünftiger als Ihre Kollegin.", "Spaltungsangebot nicht annehmen."],
+          ["Können Sie nicht mal intern Druck machen?", "Auf transparente Verfahren statt informellen Druck verweisen."]
+        ]
+      },
+      {
+        id: "verweigerung",
+        title: "Gesprächsverweigerung",
+        tag: "Kontakt",
+        why: "Ohne Kontakt entsteht keine gemeinsame pädagogische Linie.",
+        cases: [
+          ["Dafür habe ich keine Zeit.", "Niedrigschwelligen, realistischen Kontakt anbieten."],
+          ["Ich komme nicht in die Schule.", "Alternativen prüfen, ohne Druck zu erhöhen."],
+          ["Das klären Sie mit meinem Kind.", "Elternrolle freundlich einfordern."],
+          ["Ich sehe da keinen Gesprächsbedarf.", "Anlass und Ziel knapp begründen."],
+          ["Schreiben Sie mir einfach.", "Schriftlich informieren, aber Gespräch bei komplexen Themen sichern."],
+          ["Ich kann nur abends um 22 Uhr.", "Grenzen der Erreichbarkeit respektvoll setzen."],
+          ["Ich warte erstmal ab.", "Abwarten begrenzen und Beobachtungskriterien vereinbaren."],
+          ["Das Thema ist für mich erledigt.", "Abschluss akzeptieren, aber schulischen Auftrag benennen."]
+        ]
+      },
+      {
+        id: "kommunikation",
+        title: "Übergriffige Kommunikation",
+        tag: "Grenzen",
+        why: "Ort, Zeitpunkt und Rahmen können unpassend sein.",
+        cases: [
+          ["Ich schreibe Ihnen jetzt täglich.", "Kommunikationsrhythmus vereinbaren."],
+          ["Warum antworten Sie nicht sofort?", "Erreichbarkeit klar und freundlich erklären."],
+          ["Ich habe Ihnen am Wochenende geschrieben.", "Dienstliche Grenzen benennen."],
+          ["Ich will Ihre private Nummer.", "Privatsphäre schützen und offiziellen Weg anbieten."],
+          ["Ich erwarte heute noch Rückmeldung.", "Dringlichkeit prüfen und realistischen Zeitpunkt nennen."],
+          ["Ich habe Sie auf dem Parkplatz gesehen.", "Tür-und-Angel-Gespräche begrenzen."],
+          ["Das können wir schnell zwischen Tür und Angel klären.", "Komplexe Themen in passenden Rahmen verlegen."],
+          ["Ich bleibe jetzt hier, bis das geklärt ist.", "Deeskalieren und Terminrahmen setzen."]
+        ]
+      },
+      {
+        id: "misstrauen",
+        title: "Misstrauen & Unterstellung",
+        tag: "Vertrauen",
+        why: "Dann ist nicht nur das Sachproblem Thema, sondern die Beziehung selbst.",
+        cases: [
+          ["Sie glauben meinem Kind sowieso nicht.", "Vertrauensthema aufnehmen und Verfahren transparent machen."],
+          ["Sie haben sich schon eine Meinung gebildet.", "Offenheit zeigen und Beobachtungen trennen."],
+          ["Sie schützen nur die anderen.", "Gerechtigkeitssorge ernst nehmen."],
+          ["Die Schule vertuscht das.", "Transparenz und Grenzen der Auskunft erklären."],
+          ["Sie halten zusammen.", "Institutionelles Misstrauen nicht persönlich nehmen."],
+          ["Sie wollen mein Kind loswerden.", "Befürchtung klären und Ziel der Unterstützung betonen."],
+          ["Das ist Diskriminierung.", "Vorwurf ernsthaft prüfen und Gespräch sorgfältig dokumentieren."],
+          ["Sie nehmen uns nicht ernst.", "Respekt sichtbar machen und Anliegen sortieren."]
+        ]
+      },
+      {
+        id: "sonderbehandlung",
+        title: "Sonderbehandlung",
+        tag: "Fairness",
+        why: "Verständnis zeigen und zugleich Gleichbehandlung, Ressourcen und Vorgaben halten.",
+        cases: [
+          ["Mein Kind darf nicht neben X sitzen.", "Wunsch prüfen, aber pädagogische Gründe klären."],
+          ["Mein Kind braucht eine Ausnahme.", "Bedarf prüfen und Rahmen transparent machen."],
+          ["Sie müssen ihn anders bewerten.", "Nachteilsausgleich und Bewertung trennen."],
+          ["Sie dürfen ihr keine schlechten Noten geben, sie ist sensibel.", "Belastung berücksichtigen, Kriterien nicht aufgeben."],
+          ["Mein Kind braucht mehr Aufmerksamkeit als die anderen.", "Bedarf würdigen und realistische Unterstützung planen."],
+          ["Dann nehmen Sie ihn eben aus der Gruppe.", "Ausgrenzung vermeiden und Alternativen prüfen."],
+          ["Ich will nicht, dass mein Kind mit bestimmten Kindern arbeitet.", "Sorge anhören, aber soziale Lernziele beachten."],
+          ["Sie müssen das für uns möglich machen.", "Machbarkeit und Grenzen klären."]
+        ]
+      },
+      {
+        id: "kultur",
+        title: "Sprachliche & systemische Missverständnisse",
+        tag: "Verstehen",
+        why: "Hier können Informations-, Sprach- und Vertrauensbarrieren vorliegen.",
+        cases: [
+          ["In unserem Land macht man das anders.", "Unterschiede respektieren und hiesige Abläufe erklären."],
+          ["Ich verstehe dieses Schulsystem nicht.", "Einfach erklären und Rückfragen ermöglichen."],
+          ["Warum entscheidet die Schule das?", "Zuständigkeiten transparent machen."],
+          ["Mein Kind übersetzt für mich.", "Kind aus Dolmetscherrolle entlasten."],
+          ["Ich habe Angst, etwas falsch zu machen.", "Sicherheit geben und nächste Schritte vereinfachen."],
+          ["Ich weiß nicht, was Sie von mir wollen.", "Anliegen konkret und verständlich formulieren."],
+          ["Das Jugendamt darf nicht eingeschaltet werden.", "Ängste aufnehmen und Auftrag erklären."],
+          ["Ich unterschreibe nichts, was ich nicht verstehe.", "Verstehen sichern, keinen Druck machen."]
+        ]
+      },
+      {
+        id: "schulsozialarbeit",
+        title: "Schulsozialarbeit: heikle Sätze",
+        tag: "Schutzauftrag",
+        why: "Es geht um Schweigepflichtgrenzen, Kindeswohl, Dokumentation und Rollenklärung.",
+        cases: [
+          ["Bitte sagen Sie der Lehrerin nichts davon.", "Vertraulichkeit klären und Ausnahmen benennen."],
+          ["Mein Kind darf nicht erfahren, dass ich das erzählt habe.", "Transparenz und Schutzbedarf sorgfältig abwägen."],
+          ["Ich habe Angst vor dem Vater.", "Sicherheit priorisieren und Unterstützungsnetz prüfen."],
+          ["Zu Hause gibt es manchmal Gewalt.", "Schutzauftrag ernst nehmen und nicht bagatellisieren."],
+          ["Ich will aber kein Jugendamt.", "Ängste ernst nehmen und Auftrag transparent erklären."],
+          ["Sie müssen mir versprechen, dass das unter uns bleibt.", "Kein absolutes Geheimhaltungsversprechen geben."],
+          ["Mein Kind ritzt sich, aber bitte machen Sie kein großes Ding daraus.", "Selbstgefährdung ernst nehmen und Schutzschritte klären."],
+          ["Ich weiß nicht, ob ich mein Kind noch halten kann.", "Akute Belastung einschätzen und Hilfe aktivieren."]
+        ]
+      }
+    ];
+
+    const responseBank = {
+      schuld: [
+        {
+          score: 3,
+          text: "Wir legen beide Sichtweisen nebeneinander und schauen dann auf konkrete Situationen in Schule und Zuhause.",
+          feedback: "Sehr gut. Du nimmst beide Perspektiven ernst und gehst weg von Schuldzuweisung hin zu Beobachtung.",
+          pro: "„Wir vergleichen konkrete Situationen und suchen dann gemeinsam nach dem nächsten sinnvollen Schritt.“"
+        },
+        {
+          score: 1,
+          text: "Ich nehme Ihre Kritik ernst und werde noch einmal genauer auf die Situation Ihres Kindes achten.",
+          feedback: "Klingt freundlich, bleibt aber zu allgemein. Der Vorwurf wird nicht geklärt und die Eltern bekommen keine Struktur.",
+          pro: "„Welche konkrete Situation hat bei Ihnen diesen Eindruck ausgelöst?“"
+        },
+        {
+          score: 0,
+          text: "So kann man das nicht stehen lassen, denn in der Schule erleben wir Ihr Kind deutlich anders.",
+          feedback: "Das ist eine direkte Gegenposition. Dadurch steigt die Wahrscheinlichkeit, dass das Gespräch zum Machtkampf wird.",
+          pro: "„Ich möchte Ihren Eindruck verstehen und zugleich unsere Beobachtungen transparent machen.“"
+        }
+      ],
+      abwehr: [
+        {
+          score: 3,
+          text: "Entscheidend ist jetzt nicht, wer angefangen hat, sondern welches Muster wir künftig verändern können.",
+          feedback: "Sehr gut. Du vermeidest die Rechthaber-Falle und führst zu überprüfbaren Beobachtungen.",
+          pro: "„Was war davor, was ist passiert, und was braucht Ihr Kind künftig in solchen Momenten?“"
+        },
+        {
+          score: 1,
+          text: "Vermutlich war es nicht böse gemeint, trotzdem sollten wir gemeinsam einmal darüber sprechen.",
+          feedback: "Teilweise gut. Es bleibt aber etwas weich und kann die Problematik unbeabsichtigt verkleinern.",
+          pro: "„Die Absicht kann anders gewesen sein, die Wirkung müssen wir trotzdem besprechen.“"
+        },
+        {
+          score: 0,
+          text: "Für uns war die Situation eindeutig problematisch, deshalb müssen wir das jetzt klar benennen.",
+          feedback: "Zu hart. Das kann Eltern in die Verteidigung bringen, auch wenn die fachliche Sorge berechtigt ist.",
+          pro: "„Ich erkläre Ihnen, welche Beobachtungen uns Sorgen machen.“"
+        }
+      ],
+      fachlichkeit: [
+        {
+          score: 3,
+          text: "Nennen Sie bitte die konkrete Situation, dann erkläre ich mein Vorgehen und wir prüfen die Wirkung.",
+          feedback: "Sehr gut. Du nimmst Kritik auf, ohne dich persönlich zu verteidigen.",
+          pro: "„Ich bleibe gern bei konkreten Beispielen. Dann können wir sachlich prüfen, was hilfreich ist.“"
+        },
+        {
+          score: 1,
+          text: "Ich bin fachlich sicher aufgestellt und kann Ihnen gern ausführlich erklären, warum ich so handle.",
+          feedback: "Nicht falsch, aber rechtfertigend. Der Fokus liegt mehr auf dir als auf dem Anliegen.",
+          pro: "„Ich erkläre mein Vorgehen anhand der konkreten Situation.“"
+        },
+        {
+          score: 0,
+          text: "Persönliche Angriffe bringen uns nicht weiter, darum sollten wir jetzt wieder sachlich bleiben.",
+          feedback: "Die Grenze ist nachvollziehbar, aber ohne Gesprächsbrücke wirkt es eskalierend.",
+          pro: "„Ich möchte sachlich bleiben. Persönliche Abwertungen helfen uns nicht weiter.“"
+        }
+      ],
+      bewertung: [
+        {
+          score: 3,
+          text: "Wir gehen Kriterien und konkrete Leistung durch, damit die Bewertung nachvollziehbar wird.",
+          feedback: "Sehr gut. Du machst Bewertung transparent, ohne die Note vorschnell zu verhandeln.",
+          pro: "„Ich zeige Ihnen die Kriterien und wo Ihr Kind diese erfüllt oder noch nicht erfüllt hat.“"
+        },
+        {
+          score: 1,
+          text: "Ich schaue mir die Arbeit noch einmal an und melde mich, falls mir etwas auffallen sollte.",
+          feedback: "Klingt fair, kann aber Erwartungen auf Notenänderung wecken. Besser mit Kriterien verbinden.",
+          pro: "„Ich prüfe es anhand der festgelegten Kriterien.“"
+        },
+        {
+          score: 0,
+          text: "Die Note wurde bereits sorgfältig gesetzt, deshalb sehe ich keinen Anlass für eine Änderung.",
+          feedback: "Formal vielleicht richtig, aber kommunikativ hart. Eltern fühlen sich dann oft nicht ernst genommen.",
+          pro: "„Ich erkläre Ihnen transparent, wie die Bewertung zustande gekommen ist.“"
+        }
+      ],
+      erwartung: [
+        {
+          score: 3,
+          text: "Wir klären, was Schule leisten kann, was zuhause wichtig bleibt und was realistisch vereinbart wird.",
+          feedback: "Sehr gut. Du bleibst kooperativ und setzt gleichzeitig klare Grenzen.",
+          pro: "„Wir legen kleine, machbare Schritte fest, die Schule und Elternhaus jeweils übernehmen.“"
+        },
+        {
+          score: 1,
+          text: "Wir können versuchen, im Schulalltag etwas mehr Unterstützung für Ihr Kind einzuplanen.",
+          feedback: "Klingt hilfsbereit, ist aber zu offen. Es kann unrealistische Erwartungen verstärken.",
+          pro: "„Ich sage klar, welche Unterstützung möglich ist und welche nicht.“"
+        },
+        {
+          score: 0,
+          text: "Diese tägliche Begleitung kann Schule nicht übernehmen, dafür ist das Elternhaus zuständig.",
+          feedback: "Inhaltlich steckt eine Grenze darin, aber der Ton ist belehrend und trennt statt zu verbinden.",
+          pro: "„Ein Teil liegt bei uns, ein Teil bleibt im Elternhaus. Beides muss zusammenpassen.“"
+        }
+      ],
+      drohung: [
+        {
+          score: 3,
+          text: "Den Beschwerdeweg können Sie nutzen; hier klären wir parallel den Sachstand und nächste Schritte.",
+          feedback: "Sehr gut. Du erkennst das Beschwerderecht an und bleibst arbeitsfähig.",
+          pro: "„Ich dokumentiere unser Anliegen und wir halten die nächsten Schritte fest.“"
+        },
+        {
+          score: 1,
+          text: "Das steht Ihnen natürlich frei, aber ich denke, wir können auch gemeinsam eine Lösung finden.",
+          feedback: "Ganz okay, aber etwas defensiv. Es fehlt die klare Struktur für das weitere Gespräch.",
+          pro: "„Unabhängig davon klären wir jetzt den Sachverhalt und die nächsten Schritte.“"
+        },
+        {
+          score: 0,
+          text: "Wenn Sie diesen Weg gehen möchten, ist das Ihre Entscheidung; ich lasse mich nicht unter Druck setzen.",
+          feedback: "Verständlich, aber eskalierend. Das Gespräch dreht sich dann um Macht statt um das Kind.",
+          pro: "„Ich möchte, dass wir sachlich bleiben. Drohungen helfen uns nicht, Klärung schon.“"
+        }
+      ],
+      emotion: [
+        {
+          score: 3,
+          text: "Wir sortieren kurz: Was ist gerade am dringendsten und welcher erste Schritt entlastet heute?",
+          feedback: "Sehr gut. Du regulierst Tempo und machst die Situation handhabbar.",
+          pro: "„Wir müssen nicht alles auf einmal lösen. Wir beginnen mit dem wichtigsten Punkt.“"
+        },
+        {
+          score: 1,
+          text: "Das klingt sehr belastend, trotzdem wäre es wichtig, dass wir jetzt sachlich bleiben.",
+          feedback: "Der erste Teil ist hilfreich, der zweite kann wie Abwertung der Emotion wirken.",
+          pro: "„Die Belastung ist spürbar. Ich helfe beim Sortieren.“"
+        },
+        {
+          score: 0,
+          text: "Bitte beruhigen Sie sich zunächst, sonst können wir in dieser Situation nicht gut weiterreden.",
+          feedback: "Das klingt zwar naheliegend, wird aber oft als Abwertung erlebt und kann Wut verstärken.",
+          pro: "„Ich sehe, dass Sie sehr belastet sind. Wir gehen Schritt für Schritt vor.“"
+        }
+      ],
+      privatheit: [
+        {
+          score: 3,
+          text: "Ich höre zu und achte zugleich darauf, beim Auftrag und beim Wohl Ihres Kindes zu bleiben.",
+          feedback: "Sehr gut. Du zeigst Offenheit und schützt dich vor Rollenkonflikten.",
+          pro: "„Ich kann nicht Partei in einem Paarkonflikt werden, aber wir können klären, was Ihr Kind braucht.“"
+        },
+        {
+          score: 1,
+          text: "Das klingt nach einer sehr schwierigen familiären Lage, die Ihr Kind sicher stark belastet.",
+          feedback: "Empathisch, aber noch ohne Rollenklärung. Es besteht die Gefahr, in den Familienkonflikt hineingezogen zu werden.",
+          pro: "„Ich kann unterstützen, indem wir auf die Auswirkungen für Ihr Kind schauen.“"
+        },
+        {
+          score: 0,
+          text: "In private Konflikte zwischen Erwachsenen kann ich mich als Schule grundsätzlich nicht einmischen.",
+          feedback: "Die Grenze ist nachvollziehbar, aber zu abweisend. Möglicher Hilfebedarf wird abgeschnitten.",
+          pro: "„Ich kann nicht Partei ergreifen, aber wir schauen gemeinsam auf den Unterstützungsbedarf.“"
+        }
+      ],
+      delegation: [
+        {
+          score: 3,
+          text: "Wir brauchen eine gemeinsame Linie: Schule unterstützt hier, zuhause braucht es passende Schritte.",
+          feedback: "Sehr gut. Du hältst Verantwortung gemeinsam, ohne sie vollständig zu übernehmen.",
+          pro: "„Wir vereinbaren je einen konkreten Schritt für Schule und Elternhaus.“"
+        },
+        {
+          score: 1,
+          text: "Ich werde Ihr Kind noch einmal darauf ansprechen und ihm die schulischen Erwartungen erklären.",
+          feedback: "Hilfreich, aber zu eng. Die Elternrolle bleibt außen vor.",
+          pro: "„Ich spreche mit Ihrem Kind und wir vereinbaren zusätzlich, wie Sie zu Hause unterstützen können.“"
+        },
+        {
+          score: 0,
+          text: "Erziehung können wir in der Schule nicht ersetzen, dafür tragen weiterhin die Eltern Verantwortung.",
+          feedback: "Zu pauschal und abgrenzend. Schule hat einen Bildungs- und Erziehungsauftrag, aber nicht allein.",
+          pro: "„Schule und Elternhaus haben unterschiedliche, aber verbundene Aufgaben.“"
+        }
+      ],
+      indiskretion: [
+        {
+          score: 3,
+          text: "Über Kolleginnen urteile ich hier nicht; Ihr konkretes Anliegen können wir sauber aufnehmen.",
+          feedback: "Sehr gut. Du bleibst loyal und nimmst das Anliegen trotzdem ernst.",
+          pro: "„Was genau ist passiert, und mit wem sollte das sinnvollerweise besprochen werden?“"
+        },
+        {
+          score: 1,
+          text: "Ihre Unzufriedenheit kann ich nachvollziehen; sinnvoll wäre ein direktes Gespräch mit der Kollegin.",
+          feedback: "Teilweise gut, aber etwas abschiebend. Besser: Anliegen aufnehmen und den nächsten Weg strukturieren.",
+          pro: "„Ich kann helfen, den passenden Gesprächsrahmen zu finden.“"
+        },
+        {
+          score: 0,
+          text: "Zu dieser Kollegin gab es schon öfter Rückmeldungen, darum verstehe ich Ihren Eindruck gut.",
+          feedback: "Indiskret und spaltend. Das schadet Kollegium, Vertrauen und professionellem Rahmen.",
+          pro: "„Ich spreche nicht wertend über Kolleginnen und Kollegen.“"
+        }
+      ],
+      verweigerung: [
+        {
+          score: 3,
+          text: "Es gibt einen wichtigen Anlass; welcher kurze Kontaktweg wäre für Sie realistisch machbar?",
+          feedback: "Sehr gut. Du machst den Anlass klar und senkst die Hürde.",
+          pro: "„Wir brauchen mindestens eine kurze Abstimmung, damit Ihr Kind nicht zwischen Schule und Elternhaus hängt.“"
+        },
+        {
+          score: 1,
+          text: "Dann schreibe ich Ihnen die wichtigsten Punkte zunächst per Mail zusammen.",
+          feedback: "Praktisch, aber bei komplexen Themen oft zu wenig. Es fehlt die gemeinsame Klärung.",
+          pro: "„Ich sende Ihnen kurz den Anlass und bitte zusätzlich um einen kurzen Gesprächstermin.“"
+        },
+        {
+          score: 0,
+          text: "Ohne Ihre Mitarbeit können wir schulisch leider kaum noch sinnvoll weiterarbeiten.",
+          feedback: "Druck und Resignation. Das erschwert Kontakt eher.",
+          pro: "„Ich suche mit Ihnen einen machbaren Weg für eine kurze Abstimmung.“"
+        }
+      ],
+      kommunikation: [
+        {
+          score: 3,
+          text: "Wir vereinbaren einen verlässlichen Kontaktweg und klare Antwortzeiten, damit es planbar bleibt.",
+          feedback: "Sehr gut. Du setzt Grenzen, ohne die Eltern abzuwerten.",
+          pro: "„Dringendes läuft über das Sekretariat, alles andere beantworte ich im vereinbarten Zeitraum.“"
+        },
+        {
+          score: 1,
+          text: "Ich melde mich bei Ihnen zurück, sobald ich im Schulalltag die passende Gelegenheit finde.",
+          feedback: "Freundlich, aber unklar. Unklare Zeiten erzeugen schnell neue Erwartungen.",
+          pro: "„Ich melde mich bis spätestens Freitagmittag über den offiziellen Kanal.“"
+        },
+        {
+          score: 0,
+          text: "Sie können von mir nicht erwarten, dass ich außerhalb der Dienstzeit ständig erreichbar bin.",
+          feedback: "Inhaltlich berechtigt, aber der Ton kann vorwurfsvoll wirken.",
+          pro: "„Ich bin über die offiziellen Wege erreichbar und antworte zu dienstlichen Zeiten.“"
+        }
+      ],
+      misstrauen: [
+        {
+          score: 3,
+          text: "Wir machen den Ablauf transparent: Was wissen wir, was prüfen wir, und was bleibt offen?",
+          feedback: "Sehr gut. Du begegnest Misstrauen mit Transparenz statt Gegenangriff.",
+          pro: "„Wir trennen Beobachtung, Aussage und Bewertung sauber voneinander.“"
+        },
+        {
+          score: 1,
+          text: "Sie können davon ausgehen, dass wir Ihr Kind fair behandeln und niemanden benachteiligen.",
+          feedback: "Gut gemeint, aber bloße Versicherung reicht bei Misstrauen oft nicht.",
+          pro: "„Ich mache transparent, wie wir zu unserer Einschätzung kommen.“"
+        },
+        {
+          score: 0,
+          text: "Das ist eine schwere Unterstellung, die ich in dieser Form entschieden zurückweisen muss.",
+          feedback: "Das kann stimmen, führt aber in die Konfrontation. Besser: Verfahren klären.",
+          pro: "„Ich höre, dass Sie Sorge vor Ungerechtigkeit haben. Lassen Sie uns den Ablauf anschauen.“"
+        }
+      ],
+      sonderbehandlung: [
+        {
+          score: 3,
+          text: "Wir prüfen den Bedarf und zugleich den Rahmen, der für alle fair und tragfähig bleibt.",
+          feedback: "Sehr gut. Du verbindest Fürsorge mit Fairness und Regeln.",
+          pro: "„Wenn eine Ausnahme nötig ist, begründen und dokumentieren wir sie sauber.“"
+        },
+        {
+          score: 1,
+          text: "Wir werden sicher eine Lösung finden, die Ihrem Kind in der Situation entgegenkommt.",
+          feedback: "Klingt positiv, ist aber zu unbestimmt und kann Ansprüche verstärken.",
+          pro: "„Wir prüfen, welche Lösung fachlich begründet und machbar ist.“"
+        },
+        {
+          score: 0,
+          text: "Sonderregeln für einzelne Kinder sind gegenüber der Klasse grundsätzlich nicht vertretbar.",
+          feedback: "Zu pauschal. Manchmal sind Anpassungen fachlich oder rechtlich notwendig.",
+          pro: "„Nicht jede gewünschte Ausnahme ist möglich, aber begründete Unterstützung prüfen wir.“"
+        }
+      ],
+      kultur: [
+        {
+          score: 3,
+          text: "Wir erklären den Ablauf in kleinen Schritten und sichern, dass wirklich alles verstanden wurde.",
+          feedback: "Sehr gut. Du reduzierst Unsicherheit und vermeidest Beschämung.",
+          pro: "„Wir können auch eine Sprachmittlung organisieren, damit Ihr Kind nicht übersetzen muss.“"
+        },
+        {
+          score: 1,
+          text: "Ich erkläre Ihnen die Regelung gern noch einmal ausführlicher und mit einfachen Worten.",
+          feedback: "Hilfreich, aber etwas einseitig. Besser ist, aktiv Verständnis zu sichern.",
+          pro: "„Ich erkläre es in kleinen Schritten und frage nach, was noch unklar ist.“"
+        },
+        {
+          score: 0,
+          text: "Diese Regeln gelten an unserer Schule für alle Familien gleichermaßen und sind verbindlich.",
+          feedback: "Das kann korrekt sein, hilft aber nicht beim Verstehen und kann Distanz verstärken.",
+          pro: "„Ich erkläre Ihnen, warum es diese Regel gibt und was das konkret bedeutet.“"
+        }
+      ],
+      schulsozialarbeit: [
+        {
+          score: 3,
+          text: "Ich gehe vertraulich damit um; bei Gefahr erkläre ich Schutzschritte und hole Unterstützung.",
+          feedback: "Sehr gut. Du gibst Sicherheit, aber kein falsches Geheimhaltungsversprechen.",
+          pro: "„Wir schauen zuerst auf Sicherheit und darauf, wer jetzt helfen kann.“"
+        },
+        {
+          score: 1,
+          text: "Ich behalte das zunächst für mich und wir schauen gemeinsam, wie sich die Lage entwickelt.",
+          feedback: "Klingt vertrauensbildend, ist aber riskant. Bei Kindeswohl oder akuter Gefahr brauchst du klare Grenzen.",
+          pro: "„Ich behandle es vertraulich, außer es geht um Schutz und Sicherheit.“"
+        },
+        {
+          score: 0,
+          text: "Bei solchen Aussagen muss ich sofort handeln und externe Stellen direkt informieren.",
+          feedback: "Kann je nach Lage nötig sein, wirkt aber ohne Erklärung abrupt und kann Vertrauen zerstören.",
+          pro: "„Ich erkläre Ihnen, wann ich handeln muss und wie wir das möglichst sicher gestalten.“"
+        }
+      ]
+    };
+
+    const screens = {
+      start: document.getElementById("startScreen"),
+      levels: document.getElementById("levelScreen"),
+      game: document.getElementById("gameScreen"),
+      result: document.getElementById("resultScreen")
+    };
+
+    const state = {
+      mode: "all",
+      queue: [],
+      currentIndex: 0,
+      score: 0,
+      maxScore: 0,
+      chosenPatterns: { hard: 0, soft: 0, professional: 0 },
+      currentOptions: [],
+      firstAnswered: false
+    };
+
+    const els = {
+      scorePill: document.getElementById("scorePill"),
+      levelGrid: document.getElementById("levelGrid"),
+      progressLabel: document.getElementById("progressLabel"),
+      levelLabel: document.getElementById("levelLabel"),
+      progressBar: document.getElementById("progressBar"),
+      categoryLabel: document.getElementById("categoryLabel"),
+      caseTitle: document.getElementById("caseTitle"),
+      whyText: document.getElementById("whyText"),
+      parentQuote: document.getElementById("parentQuote"),
+      options: document.getElementById("options"),
+      feedbackBox: document.getElementById("feedbackBox"),
+      feedbackTitle: document.getElementById("feedbackTitle"),
+      feedbackText: document.getElementById("feedbackText"),
+      focusText: document.getElementById("focusText"),
+      proText: document.getElementById("proText"),
+      finalScore: document.getElementById("finalScore"),
+      resultHeadline: document.getElementById("resultHeadline"),
+      resultText: document.getElementById("resultText"),
+      patternText: document.getElementById("patternText")
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[name].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildQueue(selectedLevelId = null) {
+      const selectedLevels = selectedLevelId ? levels.filter(l => l.id === selectedLevelId) : levels;
+      const cases = [];
+      selectedLevels.forEach(level => {
+        level.cases.forEach((c, index) => {
+          cases.push({
+            levelId: level.id,
+            levelTitle: level.title,
+            tag: level.tag,
+            why: level.why,
+            quote: c[0],
+            focus: c[1],
+            number: index + 1
+          });
+        });
+      });
+      return selectedLevelId ? cases : shuffle(cases);
+    }
+
+    function startTraining(selectedLevelId = null) {
+      state.mode = selectedLevelId ? "level" : "all";
+      state.queue = buildQueue(selectedLevelId);
+      state.currentIndex = 0;
+      state.score = 0;
+      state.maxScore = state.queue.length * 3;
+      state.chosenPatterns = { hard: 0, soft: 0, professional: 0 };
+      updateScore();
+      showScreen("game");
+      renderCase();
+    }
+
+    function updateScore() {
+      els.scorePill.textContent = state.score + " Punkte";
+    }
+
+    function classify(score, index) {
+      if (score === 3) return "professional";
+      if (score === 1) return "soft";
+      return "hard";
+    }
+
+    function renderCase() {
+      const item = state.queue[state.currentIndex];
+      const progress = ((state.currentIndex) / state.queue.length) * 100;
+
+      els.progressLabel.textContent = "Fall " + (state.currentIndex + 1) + " von " + state.queue.length;
+      els.levelLabel.textContent = item.levelTitle;
+      els.progressBar.style.width = progress + "%";
+      els.categoryLabel.textContent = item.tag;
+      els.caseTitle.textContent = "Fall " + (state.currentIndex + 1);
+      els.whyText.textContent = item.why;
+      els.parentQuote.textContent = "„" + item.quote + "“";
+      els.focusText.textContent = item.focus;
+
+      state.firstAnswered = false;
+      els.feedbackBox.className = "feedback";
+      els.options.innerHTML = "";
+
+      const bank = responseBank[item.levelId];
+      state.currentOptions = shuffle(bank).map((option, idx) => ({
+        ...option,
+        pattern: classify(option.score, idx)
+      }));
+
+      state.currentOptions.forEach((option, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = option.text;
+        btn.addEventListener("click", () => chooseAnswer(option, btn));
+        els.options.appendChild(btn);
+      });
+    }
+
+    function chooseAnswer(option, button) {
+      const style = option.score === 3 ? "good" : option.score === 1 ? "mid" : "bad";
+
+      // Punkte und Auswertungsmuster zählen nur bei der ersten gewählten Antwort.
+      // Danach können weitere Antworten angeklickt werden, um deren Feedback zu lesen.
+      if (!state.firstAnswered) {
+        state.score += option.score;
+        updateScore();
+        state.chosenPatterns[option.pattern]++;
+        state.firstAnswered = true;
+      }
+
+      // Bereits gewählte Antworten bleiben sichtbar markiert.
+      button.classList.add("chosen", style);
+
+      els.feedbackBox.className = "feedback show " + style;
+      els.feedbackTitle.textContent = option.score === 3
+        ? "🟢 Professionell"
+        : option.score === 1
+          ? "🟡 Teilweise hilfreich"
+          : "🔴 Riskant";
+
+      els.feedbackText.textContent = option.feedback;
+      els.proText.textContent = option.pro;
+
+      // Auf Smartphones direkt zum Feedback springen, damit die Rückmeldung sichtbar ist.
+      setTimeout(() => {
+        els.feedbackBox.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 80);
+    }
+
+    function nextCase() {
+      state.currentIndex++;
+      if (state.currentIndex >= state.queue.length) {
+        showResults();
+      } else {
+        renderCase();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function showResults() {
+      const percent = Math.round((state.score / state.maxScore) * 100);
+      els.progressBar.style.width = "100%";
+      els.finalScore.textContent = percent + "%";
+
+      if (percent >= 82) {
+        els.resultHeadline.textContent = "Sehr stark";
+        els.resultText.textContent = "Du reagierst überwiegend professionell: Du strukturierst, begrenzt, würdigst Emotionen und bleibst beim Auftrag.";
+      } else if (percent >= 60) {
+        els.resultHeadline.textContent = "Solide Basis";
+        els.resultText.textContent = "Du findest oft einen guten Ton. Der nächste Schritt ist mehr Präzision: weniger allgemeine Beruhigung, mehr klare Vereinbarungen.";
+      } else {
+        els.resultHeadline.textContent = "Guter Trainingsanlass";
+        els.resultText.textContent = "Du wählst noch häufiger Antworten, die entweder zu hart oder zu weich sind. Übe besonders: empathisch starten, dann klar strukturieren.";
+      }
+
+      const hard = state.chosenPatterns.hard;
+      const soft = state.chosenPatterns.soft;
+      const professional = state.chosenPatterns.professional;
+
+      if (hard > soft && hard > professional) {
+        els.patternText.textContent = "Du wählst oft klare, aber harte Antworten. Lernfokus: Grenze setzen, ohne Beziehung abzuschneiden.";
+      } else if (soft > hard && soft > professional) {
+        els.patternText.textContent = "Du wählst oft freundlich klingende, aber zu offene Antworten. Lernfokus: Empathie mit klarer Zuständigkeit und nächstem Schritt verbinden.";
+      } else {
+        els.patternText.textContent = "Du erkennst häufig die professionelle Mitte: zugewandt, klar, kindbezogen und handlungsorientiert.";
+      }
+
+      showScreen("result");
+    }
+
+    function renderLevels() {
+      els.levelGrid.innerHTML = "";
+      levels.forEach((level, index) => {
+        const card = document.createElement("button");
+        card.className = "level-card";
+        card.innerHTML = `
+          <span class="tag">Level ${index + 1} · ${level.tag}</span>
+          <h3>${level.title}</h3>
+          <p>${level.why}</p>
+        `;
+        card.addEventListener("click", () => startTraining(level.id));
+        els.levelGrid.appendChild(card);
+      });
+    }
+
+    document.getElementById("startAllBtn").addEventListener("click", () => startTraining());
+    document.getElementById("chooseLevelBtn").addEventListener("click", () => showScreen("levels"));
+    document.getElementById("backStartBtn").addEventListener("click", () => showScreen("start"));
+    document.getElementById("nextBtn").addEventListener("click", nextCase);
+    document.getElementById("restartBtn").addEventListener("click", () => startTraining());
+    document.getElementById("levelsAgainBtn").addEventListener("click", () => showScreen("levels"));
+
+    renderLevels();
+  </script>
+</body>
+</html>
